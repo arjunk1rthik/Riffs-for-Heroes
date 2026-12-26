@@ -7,6 +7,27 @@
 <meta name="description" content="Riffs for Heroes brings live acoustic music to San Diego veterans and raises funds for Veterans Village of San Diego through community performances.">
 <link class="icon" rel="icon" href="ChatGPT%20Image%20Jul%206%2C%202026%2C%2004_48_22%20PM.png">
 <link rel="stylesheet" href="styles.css">
+<style>
+  .slide-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .slide-btn:hover { background: rgba(0, 0, 0, .85); }
+  .slide-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .slide-prev { left: 12px; }
+  .slide-next { right: 12px; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -37,31 +58,23 @@
         <a href="events.html" class="btn btn-outline">See Upcoming Shows</a>
       </div>
     </div>
-    <div class="hero-media reveal in reveal-delay-1">
 
- <div class="hero-media reveal in reveal-delay-1">
-
-    <img
+    <div class="hero-media reveal in reveal-delay-1" id="heroSlider">
+      <img
+        id="heroImage"
         src="shakinghandswithwilford.png"
-        alt="Riffs for Heroes performance"
+        alt="Shaking hands with Wilford Smith at VVSD"
         style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">
 
-    <div class="frame-glow"></div>
+      <div class="frame-glow"></div>
 
-    <div class="media-caption">
+      <button type="button" class="slide-btn slide-prev" aria-label="Previous photo">&lt;</button>
+      <button type="button" class="slide-btn slide-next" aria-label="Next photo">&gt;</button>
+
+      <div class="media-caption" id="heroCaption" aria-live="polite">
         Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service.
+      </div>
     </div>
-
-</div>
-
-
-  <div class="frame-glow"></div>
-
-  <div class="media-caption">
-      
-  </div>
-
-</div>
   </div>
 </section>
 <div class="string-divider"><div class="string-line"></div></div>
@@ -165,5 +178,42 @@
   </div>
 </footer>
 <script src="script.js"></script>
+<script>
+  (function () {
+    // To add more photos, add another line to this list.
+    var slides = [
+      {
+        src: "shakinghandswithwilford.png",
+        alt: "Shaking hands with Wilford Smith at VVSD",
+        caption: "Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service."
+      },
+      {
+        src: "acceptingcheck.jpg",
+        alt: "Accepting a check",
+        caption: "Accepting a check."
+      }
+    ];
+
+    var slider = document.getElementById("heroSlider");
+    var image = document.getElementById("heroImage");
+    var caption = document.getElementById("heroCaption");
+    var current = 0;
+
+    function show(index) {
+      // Wraps around at both ends
+      current = (index + slides.length) % slides.length;
+      image.src = slides[current].src;
+      image.alt = slides[current].alt;
+      caption.textContent = slides[current].caption;
+    }
+
+    slider.querySelector(".slide-prev").addEventListener("click", function () {
+      show(current - 1);
+    });
+    slider.querySelector(".slide-next").addEventListener("click", function () {
+      show(current + 1);
+    });
+  })();
+</script>
 </body>
 </html>
