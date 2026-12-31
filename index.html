@@ -8,6 +8,7 @@
 <link class="icon" rel="icon" href="ChatGPT%20Image%20Jul%206%2C%202026%2C%2004_48_22%20PM.png">
 <link rel="stylesheet" href="styles.css">
 <style>
+  #heroImage { background: #000; }
   .slide-btn {
     position: absolute;
     top: 50%;
@@ -190,7 +191,48 @@
       {
         src: "shakinghandswithwilford.png",
         alt: "Shaking hands with Wilford Smith at VVSD",
-        caption: "Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service."
+        caption: "Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service.",
+        fit: "contain" // shows the whole photo so nobody is cut off
+      },
+      {
+        src: "radyphoto.jpg",
+        alt: "Performing at Rady Children's Hospital",
+        caption: "Performing at Rady Children's Hospital"
+      },
+      {
+        src: "radyphoto2.jpg",
+        alt: "Performing at Rady Children's Hospital",
+        caption: "Performing at Rady Children's Hospital"
+      },
+      {
+        src: "bigradyphoto.jpg",
+        alt: "Our visit to Rady Children's Hospital",
+        caption: "Our visit to Rady Children's Hospital"
+      },
+      {
+        src: "radyflag.jpg",
+        alt: "At Rady Children's Hospital",
+        caption: "At Rady Children's Hospital"
+      },
+      {
+        src: "radyflag2.jpg",
+        alt: "At Rady Children's Hospital",
+        caption: "At Rady Children's Hospital"
+      },
+      {
+        src: "dnhsguitar.jpg",
+        alt: "Military Night at Del Norte High School",
+        caption: "Military Night at Del Norte High School"
+      },
+      {
+        src: "dnhsguitar2.jpg",
+        alt: "Military Night at Del Norte High School",
+        caption: "Military Night at Del Norte High School"
+      },
+      {
+        src: "dnhsguitar3.jpg",
+        alt: "Military Night at Del Norte High School",
+        caption: "Military Night at Del Norte High School"
       }
     ];
 
@@ -205,6 +247,7 @@
       image.src = slides[current].src;
       image.alt = slides[current].alt;
       caption.textContent = slides[current].caption;
+      image.style.objectFit = slides[current].fit || "cover";
     }
 
     slider.querySelector(".slide-prev").addEventListener("click", function () {
