@@ -8,7 +8,19 @@
 <link class="icon" rel="icon" href="ChatGPT%20Image%20Jul%206%2C%202026%2C%2004_48_22%20PM.png">
 <link rel="stylesheet" href="styles.css">
 <style>
-  #heroImage { background: #000; }
+  #heroSlider { position: relative; overflow: hidden; background: #000; }
+  #heroSlider #heroImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #000;
+    border-radius: inherit;
+    transform: none;
+  }
+  #heroSlider #heroImage[hidden] { display: none; }
+  .slide-btn:disabled { opacity: .4; cursor: default; }
   .slide-btn {
     position: absolute;
     top: 50%;
@@ -64,8 +76,7 @@
       <img
         id="heroImage"
         src="acceptingcheck.jpg"
-        alt="Donating a check"
-        style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">
+        alt="Donating a check">
 
       <div class="frame-glow"></div>
 
@@ -191,8 +202,7 @@
       {
         src: "shakinghandswithwilford.png",
         alt: "Shaking hands with Wilford Smith at VVSD",
-        caption: "Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service.",
-        fit: "contain" // shows the whole photo so nobody is cut off
+        caption: "Photo at VVSD: Shaking hands with Wilford Smith, a retired Navy Chief, with more than twenty years of military service."
       },
       {
         src: "radyphoto.jpg",
@@ -239,23 +249,92 @@
     var slider = document.getElementById("heroSlider");
     var image = document.getElementById("heroImage");
     var caption = document.getElementById("heroCaption");
-    var current = 0;
+    var prev = slider.querySelector(".slide-prev");
+    var next = slider.querySelector(".slide-next");
+    var current = -1;
+    var busy = false;
+    var initialized = false;
 
-    function show(index) {
-      // Wraps around at both ends
-      current = (index + slides.length) % slides.length;
-      image.src = slides[current].src;
-      image.alt = slides[current].alt;
-      caption.textContent = slides[current].caption;
-      image.style.objectFit = slides[current].fit || "cover";
+    // Keep each image URL only once, even if someone adds it twice.
+    var seen = new Set();
+    slides = slides.filter(function (slide) {
+      var url = new URL(slide.src, document.baseURI).href;
+      if (seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
+
+    // Preload photos so a missing or invalid file never replaces a good photo.
+    // Check DevTools > Console for any filenames that need to be corrected.
+    var checks = slides.map(function (slide) {
+      return new Promise(function (resolve) {
+        var photo = new Image();
+        photo.onload = function () { resolve(true); };
+        photo.onerror = function () {
+          console.warn("Riffs for Heroes: Could not load slideshow photo:", slide.src);
+          resolve(false);
+        };
+        photo.src = slide.src;
+      });
+    });
+
+    var availableCount = null;
+    Promise.all(checks).then(function (results) {
+      availableCount = results.filter(Boolean).length;
+      updateButtons();
+    });
+
+    function updateButtons() {
+      var disabled = busy || !initialized || (availableCount !== null && availableCount < 2);
+      prev.disabled = disabled;
+      next.disabled = disabled;
     }
 
-    slider.querySelector(".slide-prev").addEventListener("click", function () {
-      show(current - 1);
+    function show(index) {
+      var slide = slides[index];
+      if (image.getAttribute("src") !== slide.src) image.src = slide.src;
+      image.alt = slide.alt;
+      image.hidden = false;
+      caption.textContent = slide.caption;
+      current = index;
+    }
+
+    // Wrap normally, skipping unavailable photos in either direction.
+    // Do not change the visible photo or caption until the next image loads.
+    async function navigate(start, direction) {
+      if (busy) return;
+      busy = true;
+      updateButtons();
+
+      try {
+        for (var offset = 0; offset < slides.length; offset++) {
+          var index = ((start + offset * direction) % slides.length + slides.length) % slides.length;
+          if (await checks[index]) {
+            show(index);
+            return;
+          }
+        }
+
+        // If none are available, show a clear message instead of a broken image.
+        if (current === -1) {
+          image.hidden = true;
+          caption.textContent = "Photos are temporarily unavailable.";
+        }
+      } finally {
+        initialized = true;
+        busy = false;
+        updateButtons();
+      }
+    }
+
+    prev.addEventListener("click", function () {
+      navigate(current - 1, -1);
     });
-    slider.querySelector(".slide-next").addEventListener("click", function () {
-      show(current + 1);
+    next.addEventListener("click", function () {
+      navigate(current + 1, 1);
     });
+
+    navigate(0, 1);
   })();
 </script>
 </body>
